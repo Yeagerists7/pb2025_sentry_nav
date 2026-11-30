@@ -24,12 +24,16 @@
                 <always_on>1</always_on>
                 <update_rate>${update_rate}</update_rate>
                 <camera>
+                    <!-- 光学坐标系名称 -->
                     <optical_frame_id>${prefix}industrial_camera_optical_frame</optical_frame_id>
+                    <!-- 水平方向的视场角 -->
                     <horizontal_fov>${horizontal_fov}</horizontal_fov>
+                    <!-- 像素宽度高度 -->
                     <image>
                         <width>${width}</width>
                         <height>${height}</height>
                     </image>
+                    <!-- 相机近裁减面和远裁减面，决定相机渲染的有效深度范围 -->
                     <clip>
                         <near>0.1</near>
                         <far>100</far>
@@ -42,6 +46,7 @@
             <parent>${prefix}industrial_camera</parent>
             <child>${prefix}industrial_camera_optical_frame</child>
         </joint>
+        <!-- 构建一个相机的光学坐标刚体 -->
         <link name="${prefix}industrial_camera_optical_frame">
             <pose relative_to="${prefix}industrial_camera_optical_joint">0 0 0 0 0 0</pose>
         </link>

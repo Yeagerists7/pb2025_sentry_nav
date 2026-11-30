@@ -1,7 +1,8 @@
 <?xml version="1.0"?>
 <sdf version="1.7">
 
-    <!--include definition-->
+    <!-- include definition -->
+    <!-- 将在model文件中定义好的模型组件引入当前文件 让当前文件后面可以使用这些组件 -->
     <!-- RPLIDAR A2 雷达 -->
     <xmacro_include uri="model://rplidar_a2/model.sdf.xmacro" />
     <!-- mid360雷达 -->
@@ -10,8 +11,12 @@
     <xmacro_include uri="model://industrial_camera/model.sdf.xmacro" />
     <!-- 主体配件 -->
     <xmacro_include uri="model://rm25_example_robot/rm25_example_robot.def.xmacro" />
-    <!--property definition-->
+    <!-- property definition -->
+    <!-- xmacro_define_value：定义一个可以在文件中重复使用的参数值 -->
+    <!-- 可以理解为定义了一个变量 -->
+    <!-- 全局初始颜色参数 -->
     <xmacro_define_value name="global_initial_color" value="none" />
+    <!-- 全局装甲贴纸类型 -->
     <xmacro_define_value name="global_armor_sticker_type" value="num3" />
     <!-- 底盘距离水平地面的高度 -->
     <xmacro_define_value name="chassis_height" value="0.076" />
@@ -20,29 +25,38 @@
     <!-- gimbal_pitch 相对于 gimbal_yaw 的高度差 -->
     <xmacro_define_value name="gimbal_pitch_height" value="0.16" />
 
-    <!--simulation_robot model-->
+    <!-- simulation_robot model -->
     <model name="simulation_robot">
-
+        <!-- 定义整个模型的初始位姿（六个参数分别为xyz与rpy） -->
         <pose>0 0 0.15 0 0 0</pose>
-        <xmacro_block name="rm25_example_robot" sticker_type="${global_armor_sticker_type}" chassis_height="${chassis_height}" gimbal_yaw_height="${gimbal_yaw_height}" gimbal_pitch_height="${gimbal_pitch_height}"/>
-        <!--rplidar a2-->
-        <xmacro_block name="rplidar_a2" prefix="front_" parent="chassis" pose="0.155 0 0.1 0 0 0" update_rate="10" samples="400" visualize="true"/>
-        <!--livox-->
-        <xmacro_block name="livox" prefix="front_" parent="chassis" pose="0.16 0.0 0.18 ${pi/6} 0.0 ${pi/2}" update_rate="20" samples="1875"/>
-        <!--industrial camera-->
-        <xmacro_block name="industrial_camera" prefix="front_" parent="gimbal_pitch" pose="0.1 0 0.045 0 0 0" update_rate="30" horizontal_fov="1" width="1920" height="1080"/>
+        <xmacro_block name="rm25_example_robot" sticker_type="${global_armor_sticker_type}"
+            chassis_height="${chassis_height}" gimbal_yaw_height="${gimbal_yaw_height}"
+            gimbal_pitch_height="${gimbal_pitch_height}" />
+        <!-- rplidar a2 -->
+        <xmacro_block name="rplidar_a2" prefix="front_" parent="chassis" pose="0.155 0 0.1 0 0 0"
+            update_rate="10" samples="400" visualize="true" />
+        <!-- livox -->
+        <xmacro_block name="livox" prefix="front_" parent="chassis"
+            pose="0.16 0.0 0.18 ${pi/6} 0.0 ${pi/2}" update_rate="20" samples="1875" />
+        <!-- industrial camera -->
+        <xmacro_block name="industrial_camera" prefix="front_" parent="gimbal_pitch"
+            pose="0.1 0 0.045 0 0 0" update_rate="30" horizontal_fov="1" width="1920" height="1080" />
 
-        <!--plugins-->
+        <!-- plugins -->
         <!-- https://github.com/gazebosim/gz-sim/blob/ign-gazebo6/src/systems -->
 
-        <!--plugin for joint state sensor-->
-        <plugin filename="gz-sim-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher">
+        <!-- plugin for joint state sensor -->
+        <!-- 关节状态发布器 -->
+        <!-- filename:Gazebo 要加载的插件库名称 -->
+        <!-- name:插件对应的系统类名称 -->
+        <plugin filename="gz-sim-joint-state-publisher-system"
+            name="gz::sim::systems::JointStatePublisher">
         </plugin>
 
-        
 
-        <!--plugin for chassis control-->
+        <!-- plugin for chassis control -->
         <plugin filename="MecanumDrive2" name="gz::sim::systems::MecanumDrive2">
+            <!-- 告诉机器人底盘和各个轮关节分别对应机器人模型中的哪个joint -->
             <chassis_link>chassis</chassis_link>
             <front_left_joint>front_left_wheel_joint</front_left_joint>
             <front_right_joint>front_right_wheel_joint</front_right_joint>
@@ -50,11 +64,9 @@
             <rear_right_joint>rear_right_wheel_joint</rear_right_joint>
         </plugin>
 
-        <!--plugin for gimbal control-->
-        
+        <!--plugin
+        for gimbal control-->
 
-        
 
-        
     </model>
 </sdf>

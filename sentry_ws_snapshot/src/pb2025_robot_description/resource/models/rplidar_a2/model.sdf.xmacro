@@ -8,38 +8,58 @@
             <child>${prefix}rplidar_a2</child>
         </joint>
         <link name="${prefix}rplidar_a2">
+            <!-- relative_to:指位姿是相对与哪个坐标系描述的 -->
             <pose relative_to="${prefix}rplidar_a2_joint">0 0 0 0 0 0</pose>
             <inertial>
+                <!-- 描述物理属性 -->
+                <!-- 惯性参考坐标相对于link坐标系的偏移 -->
                 <pose>0 0 0.02 0 0 0</pose>
+                <!-- 调用生成惯性参数的宏 -->
                 <xmacro_block name="inertia_cylinder" m="0.005" r="0.04" l="0.04" />
             </inertial>
             <visual name="visual">
-                <xmacro_block name="geometry_mesh" uri="model://rplidar_a2/meshes/rplidar_a2.dae"/>
+                <!-- mesh是网络模型 由大量的顶点、边和面组成 可以组成一些复杂的几何形状 -->
+                <xmacro_block name="geometry_mesh" uri="model://rplidar_a2/meshes/rplidar_a2.dae" />
             </visual>
+            <!-- 碰撞几何体 -->
             <collision name="collision">
                 <pose>0 0 0.02 0 0 0</pose>
-                <xmacro_block name="geometry_cylinder" r="0.04" l="0.04"/>
+                <xmacro_block name="geometry_cylinder" r="0.04" l="0.04" />
             </collision>
+            <!-- 真正的雷达传感器 -->
             <sensor name="${prefix}rplidar_a2" type="gpu_lidar">
+                <!-- 指定传感器数据关联的坐标 -->
                 <gz_frame_id>${prefix}rplidar_a2</gz_frame_id>
+                <!-- 传感器在刚体内部的相对位置 -->
                 <pose>0 0 0.03 0 0 0</pose>
+                <!-- 是否始终启用 -->
                 <always_on>true</always_on>
+                <!-- 是否显示传感器可视化 -->
                 <visualize>${visualize}</visualize>
+                <!-- 传感器更新频率 -->
                 <update_rate>${update_rate}</update_rate>
                 <ray>
                     <scan>
+                        <!-- 水平扫描的配置 -->
                         <horizontal>
+                            <!-- 水平扫描采样数量 -->
                             <samples>${samples}</samples>
+                            <!-- 扫描分辨率参数 -->
                             <resolution>1.0</resolution>
+                            <!-- 水平扫描起始角度 -->
                             <min_angle>0</min_angle>
+                            <!-- 水平扫描结束角度 约为2pi -->
                             <max_angle>6.28000020980835</max_angle>
                         </horizontal>
                     </scan>
+                    <!-- 测量距离范围 -->
                     <range>
                         <min>0.15</min>
                         <max>12.0</max>
                     </range>
                 </ray>
+                <!-- 设置高斯噪声 -->
+                <!-- 使仿真测量的数据更接近存在误差的真实传感器的数据 -->
                 <noise>
                     <type>gaussian</type>
                     <mean>0.0</mean>
@@ -48,7 +68,9 @@
             </sensor>
         </link>
     </xmacro_define_block>
-    <!--rplidar a2-->
+    <!-- rplidar a2 -->
+    <!-- 独立测试模型 -->
+    <!-- 单独测试组件 验证宏是否可用 提供使用示例 -->
     <model name='simple_rplidar_a2'>
         <pose>0 0 0.2 0 0 0</pose>
         <link name="base_link">
@@ -63,7 +85,7 @@
             </collision>
         </link>
         <!--update_rate(10-15),samples(400)-->
-        <xmacro_block name="rplidar_a2" prefix="simple_"  parent="base_link" pose="0 0 0.2 0 0 0"
-            update_rate="10" samples="400" visualize="true"/>
+        <xmacro_block name="rplidar_a2" prefix="simple_" parent="base_link" pose="0 0 0.2 0 0 0"
+            update_rate="10" samples="400" visualize="true" />
     </model>
 </sdf>
