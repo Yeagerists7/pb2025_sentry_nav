@@ -36,6 +36,7 @@ def generate_launch_description():
     use_composition = LaunchConfiguration("use_composition")
     container_name = LaunchConfiguration("container_name")
     container_name_full = (namespace, "/", container_name)
+    tf_remappings = [("/tf", "tf"), ("/tf_static", "tf_static")]
     use_respawn = LaunchConfiguration("use_respawn")
     log_level = LaunchConfiguration("log_level")
 
@@ -271,44 +272,49 @@ def generate_launch_description():
                 plugin="loam_interface::LoamInterfaceNode",
                 name="loam_interface",
                 parameters=[configured_params],
+                remappings=tf_remappings,
             ),
             ComposableNode(
                 package="sensor_scan_generation",
                 plugin="sensor_scan_generation::SensorScanGenerationNode",
                 name="sensor_scan_generation",
                 parameters=[configured_params],
+                remappings=tf_remappings,
             ),
             ComposableNode(
                 package="fake_vel_transform",
                 plugin="fake_vel_transform::FakeVelTransform",
                 name="fake_vel_transform",
                 parameters=[configured_params],
+                remappings=tf_remappings,
             ),
             ComposableNode(
                 package="nav2_controller",
                 plugin="nav2_controller::ControllerServer",
                 name="controller_server",
                 parameters=[configured_params],
-                remappings=[("cmd_vel", "cmd_vel_controller")],
+                remappings=tf_remappings + [("cmd_vel", "cmd_vel_controller")],
             ),
             ComposableNode(
                 package="nav2_smoother",
                 plugin="nav2_smoother::SmootherServer",
                 name="smoother_server",
                 parameters=[configured_params],
+                remappings=tf_remappings,
             ),
             ComposableNode(
                 package="nav2_planner",
                 plugin="nav2_planner::PlannerServer",
                 name="planner_server",
                 parameters=[configured_params],
+                remappings=tf_remappings,
             ),
             ComposableNode(
                 package="nav2_behaviors",
                 plugin="behavior_server::BehaviorServer",
                 name="behavior_server",
                 parameters=[configured_params],
-                remappings=[
+                remappings=tf_remappings + [
                     ("cmd_vel", "cmd_vel_nav2_result"),  # remap output
                 ],
             ),
@@ -317,19 +323,21 @@ def generate_launch_description():
                 plugin="nav2_bt_navigator::BtNavigator",
                 name="bt_navigator",
                 parameters=[configured_params],
+                remappings=tf_remappings,
             ),
             ComposableNode(
                 package="nav2_waypoint_follower",
                 plugin="nav2_waypoint_follower::WaypointFollower",
                 name="waypoint_follower",
                 parameters=[configured_params],
+                remappings=tf_remappings,
             ),
             ComposableNode(
                 package="nav2_velocity_smoother",
                 plugin="nav2_velocity_smoother::VelocitySmoother",
                 name="velocity_smoother",
                 parameters=[configured_params],
-                remappings=[
+                remappings=tf_remappings + [
                     ("cmd_vel", "cmd_vel_controller"),  # remap input
                     ("cmd_vel_smoothed", "cmd_vel_nav2_result"),  # remap output
                 ],
@@ -345,6 +353,7 @@ def generate_launch_description():
                         "node_names": lifecycle_nodes,
                     }
                 ],
+                remappings=tf_remappings,
             ),
         ],
     )

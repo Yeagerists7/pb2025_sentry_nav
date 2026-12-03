@@ -16,7 +16,8 @@
 # NOTE: This startup file is only used when the navigation module is standalone
 # It is used to launch the robot state publisher and joint state publisher.
 # But in a complete robot system, this part should be completed by an independent robot startup module
-
+# 翻译：当导航模块独立运行时，由它负责启动机器人状态发布相关节点。
+# 但如果是一个完整的机器人系统，机器人状态发布应该由独立的机器人启动模块负责。
 import os
 
 from ament_index_python.packages import get_package_share_directory
@@ -29,15 +30,18 @@ from launch_ros.actions import PushRosNamespace, SetRemap
 
 def generate_launch_description():
     # Get the launch directory
+    # 获取pb2025_robot_description功能包安装后的share目录
     pkg_pb2025_robot_description_dir = get_package_share_directory(
         "pb2025_robot_description"
     )
 
+    # LaunchConfiguration：获取启动参数的值，供后面的启动动作使用
     namespace = LaunchConfiguration("namespace")
     use_sim_time = LaunchConfiguration("use_sim_time")
     robot_name = LaunchConfiguration("robot_name")
 
     # Declare the launch arguments
+    # DeclareLaunchArgument：声明可配置的启动参数
     declare_namespace_cmd = DeclareLaunchArgument(
         "namespace",
         default_value="",
@@ -56,14 +60,25 @@ def generate_launch_description():
         description="The file name of the robot xmacro to be used",
     )
 
+    # GroupAction：把多个启动动作组合起来
     bringup_cmd_group = GroupAction(
         [
+            # 设置ROS命名空间 启动时可以传入namspace:=
             PushRosNamespace(namespace=namespace),
+            # 将绝对话题话题名称重映射为相对话题名称
+            # eg.将/tf重映射为tf
+            # 为什么要这么做？ 因为绝对话题名称不会因为命名空间的改变而改变 但是相对话题名称会
+            # eg.在red_standard_robot1 命名空间下：
+            # /tf        → /red_standard_robot1/tf
+            # /tf_static → /red_standard_robot1/tf_static
+            # 这样可以让不同机器人的tf话题隔离
             SetRemap("/tf", "tf"),
             SetRemap("/tf_static", "tf_static"),
+            # IncludeLaunchDescription：引入另一个launch文件
             IncludeLaunchDescription(
                 PythonLaunchDescriptionSource(
                     os.path.join(
+                        # 该文件主要负责将XMacro转换成urdf
                         pkg_pb2025_robot_description_dir,
                         "launch",
                         "robot_description_launch.py",
@@ -80,6 +95,7 @@ def generate_launch_description():
     )
 
     # Create the launch description and populate
+    # 创建launch描述
     ld = LaunchDescription()
 
     # Declare the launch options

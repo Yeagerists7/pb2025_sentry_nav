@@ -3,36 +3,48 @@
     <!-- <xmacro_define_value name="wheel_mass" value="0.4" /> -->
     <!-- <xmacro_define_value name="wheel_width" value="0.0452" /> -->
     <!-- <xmacro_define_value name="wheel_radius" value="0.0758" /> -->
-    <!--macro defination: chassis_wheel-->
+    <!--macro
+    defination: chassis_wheel-->
     <xmacro_define_block name="chassis_wheel_l" params="prefix parent pose">
+        <!-- 该joint的类型是revolute 即旋转关节 只能绕定轴旋转 -->
         <joint name="${prefix}_wheel_joint" type="revolute">
             <pose relative_to="${parent}">${pose}</pose>
             <parent>${parent}</parent>
             <child>${prefix}_wheel</child>
+            <!-- 车轮绕哪个轴旋转？ -->
             <axis>
+                <!-- 定义旋转轴方向的向量 -->
                 <xyz>0 1 0</xyz>
                 <limit>
+                    <!-- 最小和最大旋转角度（非常大 相当于无限） -->
                     <lower>-1.79769e+308</lower>
                     <upper>1.79769e+308</upper>
-					<effort>1e+10</effort>
-					<velocity>1e+10</velocity>
+                    <!-- 允许施加的最大力矩 -->
+                    <effort>1e+10</effort>
+                    <!-- 允许的最大角速度 -->
+                    <velocity>1e+10</velocity>
                 </limit>
             </axis>
         </joint>
         <link name="${prefix}_wheel">
             <pose relative_to="${prefix}_wheel_joint">0 0 0 0 0 0</pose>
             <inertial>
+                <!-- 1.5707约等于90度 也就是绕x轴旋转90度 -->
+                <!-- 为何要旋转？ -->
+                <!-- 因为圆柱体惯性模型通常有一个默认的局部轴向，而车轮实际安装时，其圆柱轴线应该沿着车轮的转轴方向 -->
                 <pose>0 0 0 1.5707 0 0</pose>
-                <xmacro_block name="inertia_cylinder"  m="0.4" r="0.0758" l="0.0452"/>
+                <xmacro_block name="inertia_cylinder" m="0.4" r="0.0758" l="0.0452" />
             </inertial>
             <visual name="${prefix}_wheel_visual">
-                <xmacro_block name="geometry_mesh" uri="model://rmua19_standard_robot/meshes/wheel_left.dae"/>
+                <xmacro_block name="geometry_mesh"
+                    uri="model://rmua19_standard_robot/meshes/wheel_left.dae" />
             </visual>
             <collision name="${prefix}_wheel_collision">
                 <pose>0 0 0 1.5707 0 0</pose>
-                <xmacro_block name="geometry_cylinder" r="0.0758" l="0.0452"/>
+                <xmacro_block name="geometry_cylinder" r="0.0758" l="0.0452" />
                 <surface>
                     <friction>
+                        <!-- 摩擦参数 -->
                         <ode>
                             <mu>0.2</mu>
                             <mu2>0.2</mu2>
@@ -42,7 +54,8 @@
             </collision>
         </link>
     </xmacro_define_block>
-    <!--macro defination: chassis_wheel-->
+    <!--macro
+    defination: chassis_wheel-->
     <xmacro_define_block name="chassis_wheel_r" params="prefix parent pose">
         <joint name="${prefix}_wheel_joint" type="revolute">
             <pose relative_to="${parent}">${pose}</pose>
@@ -53,8 +66,8 @@
                 <limit>
                     <lower>-1.79769e+308</lower>
                     <upper>1.79769e+308</upper>
-					<effort>1e+10</effort>
-					<velocity>1e+10</velocity>
+                    <effort>1e+10</effort>
+                    <velocity>1e+10</velocity>
                 </limit>
             </axis>
         </joint>
@@ -62,14 +75,16 @@
             <pose relative_to="${prefix}_wheel_joint">0 0 0 0 0 0</pose>
             <inertial>
                 <pose>0 0 0 1.5707 0 0</pose>
-                <xmacro_block name="inertia_cylinder"  m="0.4" r="0.0758" l="0.0452"/>
+                <xmacro_block name="inertia_cylinder" m="0.4" r="0.0758" l="0.0452" />
             </inertial>
+            <!-- 与左轮的唯一区别 外观网络 -->
             <visual name="${prefix}_wheel_visual">
-                <xmacro_block name="geometry_mesh" uri="model://rmua19_standard_robot/meshes/wheel_right.dae"/>
+                <xmacro_block name="geometry_mesh"
+                    uri="model://rmua19_standard_robot/meshes/wheel_right.dae" />
             </visual>
             <collision name="${prefix}_wheel_collision">
                 <pose>0 0 0 1.5707 0 0</pose>
-                <xmacro_block name="geometry_cylinder" r="0.0758" l="0.0452"/>
+                <xmacro_block name="geometry_cylinder" r="0.0758" l="0.0452" />
                 <surface>
                     <friction>
                         <ode>

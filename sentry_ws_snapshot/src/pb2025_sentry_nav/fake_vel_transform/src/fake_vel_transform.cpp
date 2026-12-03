@@ -14,7 +14,9 @@
 
 #include "fake_vel_transform/fake_vel_transform.hpp"
 
+// 提供 TF2 中的工具函数，例如从四元数中获取 yaw。
 #include "tf2/utils.hpp"
+// 提供 TF2 与 ROS 几何消息类型之间的转换，例如把 TF2 四元数转换为 ROS 消息。
 #include "tf2_geometry_msgs/tf2_geometry_msgs.hpp"
 
 namespace fake_vel_transform
@@ -28,6 +30,7 @@ FakeVelTransform::FakeVelTransform(const rclcpp::NodeOptions & options)
 {
   RCLCPP_INFO(get_logger(), "Start FakeVelTransform!");
 
+  // 声明ros2参数
   this->declare_parameter<std::string>("robot_base_frame", "gimbal_link");
   this->declare_parameter<std::string>("fake_robot_base_frame", "gimbal_link_fake");
   this->declare_parameter<std::string>("odom_topic", "odom");
@@ -36,7 +39,7 @@ FakeVelTransform::FakeVelTransform(const rclcpp::NodeOptions & options)
   this->declare_parameter<std::string>("input_cmd_vel_topic", "");
   this->declare_parameter<std::string>("output_cmd_vel_topic", "");
   this->declare_parameter<float>("init_spin_speed", 0.0);
-
+  // 读取参数
   this->get_parameter("robot_base_frame", robot_base_frame_);
   this->get_parameter("fake_robot_base_frame", fake_robot_base_frame_);
   this->get_parameter("odom_topic", odom_topic_);
@@ -46,19 +49,25 @@ FakeVelTransform::FakeVelTransform(const rclcpp::NodeOptions & options)
   this->get_parameter("output_cmd_vel_topic", output_cmd_vel_topic_);
   this->get_parameter("init_spin_speed", spin_speed_);
 
+  // 创建tf广播器
   tf_broadcaster_ = std::make_unique<tf2_ros::TransformBroadcaster>(*this);
 
+  // 创建速度发布者
   cmd_vel_chassis_pub_ =
     this->create_publisher<geometry_msgs::msg::Twist>(output_cmd_vel_topic_, 1);
 
+  // 创建旋转指令订阅者
   cmd_spin_sub_ = this->create_subscription<example_interfaces::msg::Float32>(
     cmd_spin_topic_, 1, std::bind(&FakeVelTransform::cmdSpinCallback, this, std::placeholders::_1));
+  // 创建速度指令订阅者
   cmd_vel_sub_ = this->create_subscription<geometry_msgs::msg::Twist>(
     input_cmd_vel_topic_, 10,
     std::bind(&FakeVelTransform::cmdVelCallback, this, std::placeholders::_1));
 
+  // 订阅里程计话题和局部路径话题
   odom_sub_filter_.subscribe(this, odom_topic_);
   local_plan_sub_filter_.subscribe(this, local_plan_topic_);
+  // 分别注册两个回调函数 受到对应消息就会调用对应函数
   odom_sub_filter_.registerCallback(
     std::bind(&FakeVelTransform::odometryCallback, this, std::placeholders::_1));
   local_plan_sub_filter_.registerCallback(
@@ -67,12 +76,14 @@ FakeVelTransform::FakeVelTransform(const rclcpp::NodeOptions & options)
   // In Navigation2 Humble release, the velocity is published by the controller without timestamped.
   // We consider the velocity is published at the same time as local_plan.
   // Therefore, we use ApproximateTime policy to synchronize `cmd_vel` and `odometry`.
+  // 因humble没有发送时间戳 所以这里将局部路径的时间戳作为速度指令时间的近似参考
   sync_ = std::make_unique<message_filters::Synchronizer<SyncPolicy>>(
     SyncPolicy(100), odom_sub_filter_, local_plan_sub_filter_);
   sync_->registerCallback(
     std::bind(&FakeVelTransform::syncCallback, this, std::placeholders::_1, std::placeholders::_2));
 
   // 50Hz Timer to send transform from `robot_base_frame` to `fake_robot_base_frame`
+  // 创建定时器 每秒发布50次坐标变换
   timer_ = this->create_wall_timer(
     std::chrono::milliseconds(20), std::bind(&FakeVelTransform::publishTransform, this));
 }

@@ -1,66 +1,88 @@
 <?xml version="1.0"?>
 <sdf version="1.7">
     <!--include defination-->
+    <!-- 装甲模块 -->
     <xmacro_include uri="model://rm21_armor_module/rm21_armor_module.def.xmacro" />
+    <!-- 灯条模块 -->
     <xmacro_include uri="model://rm21_light_indicator_module/rm21_light_indicator_module.def.xmacro" />
+    <!-- 弹速监测模块 -->
     <xmacro_include uri="model://rm21_speed_monitor_module/rm21_speed_monitor_module.def.xmacro" />
+    <!-- 底盘车轮模块 -->
     <xmacro_include uri="model://rmua19_standard_robot/chassis_wheel.def.xmacro" />
-    <!--macro defination: rm25_example_robot-->
-    <xmacro_define_block name="rm25_example_robot" params="sticker_type chassis_height gimbal_pitch_height gimbal_yaw_height">
-        <link name="base_footprint"/>
+    <!-- macro defination: rm25_example_robot -->
+    <xmacro_define_block name="rm25_example_robot"
+        params="sticker_type chassis_height gimbal_pitch_height gimbal_yaw_height">
+        <link name="base_footprint" />
         <joint name="base_to_chassis" type="fixed">
             <pose>0 0 ${chassis_height} 0 0 0</pose>
             <parent>base_footprint</parent>
             <child>chassis</child>
         </joint>
-        <!--chassis-->
+        <!-- chassis -->
         <link name="chassis">
             <inertial>
                 <pose>0 0 0.055 0 0 0</pose>
-                <xmacro_block name="inertia_box" m="15.0" x="0.36" y="0.24" z="0.13"/>
+                <xmacro_block name="inertia_box" m="15.0" x="0.36" y="0.24" z="0.13" />
             </inertial>
             <visual name="chassis_visual">
-                <xmacro_block name="geometry_mesh" uri="model://rmua19_standard_robot/meshes/chassis_base.dae"/>
+                <xmacro_block name="geometry_mesh"
+                    uri="model://rmua19_standard_robot/meshes/chassis_base.dae" />
             </visual>
+            <!-- 为何有这么几个碰撞模型？ -->
+            <!-- 因为直接用网络模型太复杂 单纯用长方体又不够准确 误差太大 -->
+            <!-- 底盘主体的碰撞范围 -->
             <collision name="chassis_base_collision">
                 <pose>0 0 0.045 0 0 0</pose>
-                <xmacro_block name="geometry_box" x="0.36" y="0.24" z="0.13"/>
+                <xmacro_block name="geometry_box" x="0.36" y="0.24" z="0.13" />
             </collision>
+            <!-- 弹丸容器 -->
             <collision name="chassis_projectile_container_collision">
                 <pose>-0.122 0 0.177 0 0 0</pose>
-                <xmacro_block name="geometry_box" x="0.1" y="0.18" z="0.146"/>
+                <xmacro_block name="geometry_box" x="0.1" y="0.18" z="0.146" />
             </collision>
-            <collision name="chassis_fornt_wheel_holder_collision">
+            <!-- 前轮支架 -->
+            <collision name="chassis_front_wheel_holder_collision">
                 <pose>0.208 0 0 0 0 0</pose>
-                <xmacro_block name="geometry_box" x="0.055" y="0.367" z="0.055"/>
+                <xmacro_block name="geometry_box" x="0.055" y="0.367" z="0.055" />
             </collision>
+            <!-- 后轮支架 -->
             <collision name="chassis_rear_wheel_holder_collision">
                 <pose>-0.208 0 0 0 0 0</pose>
-                <xmacro_block name="geometry_box" x="0.055" y="0.367" z="0.055"/>
+                <xmacro_block name="geometry_box" x="0.055" y="0.367" z="0.055" />
             </collision>
             <sensor name="chassis_imu" type="imu">
                 <always_on>1</always_on>
                 <update_rate>200</update_rate>
             </sensor>
         </link>
-        <!--front_left wheel link and joint-->
-        <xmacro_block name="chassis_wheel_l" prefix="front_left" parent="chassis" pose="0.207 0.194 0 0 0 0"/>
-        <!--front_right wheel link and joint-->
-        <xmacro_block name="chassis_wheel_r" prefix="front_right" parent="chassis" pose="0.207 -0.194 0 0 0 0"/>
-        <!--rear_left wheel link and joint-->
-        <xmacro_block name="chassis_wheel_r" prefix="rear_left" parent="chassis" pose="-0.207 0.194 0 0 0 0"/>
-        <!--rear_right wheel link and joint-->
-        <xmacro_block name="chassis_wheel_l" prefix="rear_right" parent="chassis" pose="-0.207 -0.194 0 0 0 0"/>
-
+        <!-- 为何左右轮是不同的宏模型？因为他们是镜像的 并非完全一样 -->
+        <!-- 轮子位置：resource/models/rmua19_standard_robot/chassis_wheel.def.xmacro -->
+        <!-- front_left wheel link and joint -->
+        <xmacro_block name="chassis_wheel_l" prefix="front_left" parent="chassis"
+            pose="0.207 0.194 0 0 0 0" />
+        <!-- front_right wheel link and joint -->
+        <xmacro_block name="chassis_wheel_r" prefix="front_right" parent="chassis"
+            pose="0.207 -0.194 0 0 0 0" />
+        <!-- rear_left wheel link and joint -->
+        <xmacro_block name="chassis_wheel_r" prefix="rear_left" parent="chassis"
+            pose="-0.207 0.194 0 0 0 0" />
+        <!-- rear_right wheel link and joint -->
+        <xmacro_block name="chassis_wheel_l" prefix="rear_right" parent="chassis"
+            pose="-0.207 -0.194 0 0 0 0" />
+        <!-- 云台坐标结构 -->
         <joint name="gimbal_yaw_odom_joint" type="revolute">
             <pose relative_to='chassis'>0 0 ${gimbal_yaw_height} 0 0 0</pose>
             <parent>chassis</parent>
             <child>gimbal_yaw_odom</child>
+            <!-- 设置旋转轴 -->
             <axis>
                 <xyz>0 0 1</xyz>
                 <limit>
+                    <!-- 最大允许关节力矩 -->
                     <effort>100</effort>
+                    <!-- 最大允许角速度 -->
                     <velocity>50</velocity>
+                    <!-- 最大以及最小关节角度 -->
                     <lower>-1.79769e+308</lower>
                     <upper>1.79769e+308</upper>
                 </limit>
@@ -69,11 +91,13 @@
         <link name="gimbal_yaw_odom">
             <pose relative_to="gimbal_yaw_odom_joint">0 0 0 0 0 0</pose>
         </link>
-
+        
+        <!-- 固定关节“fixed” -->
         <joint name="gimbal_pitch_odom_joint" type="fixed">
             <pose relative_to='gimbal_yaw_odom'>0 0 ${gimbal_pitch_height} 0 0 0</pose>
             <parent>gimbal_yaw_odom</parent>
             <child>gimbal_pitch_odom</child>
+            <!-- 即使这里有设置旋转轴 但是前面设置是固定关节了 所以这里的旋转轴无效 -->
             <axis>
                 <xyz>0 1 0</xyz>
                 <limit>
@@ -88,7 +112,7 @@
             <pose relative_to="gimbal_pitch_odom_joint">0 0 0 0 0 0</pose>
         </link>
 
-        <!--gimbal yaw module-->
+        <!-- gimbal yaw module -->
         <joint name="gimbal_yaw_joint" type="revolute">
             <pose relative_to='gimbal_pitch_odom'>0 0 -${gimbal_pitch_height} 0 0 0</pose>
             <parent>gimbal_pitch_odom</parent>
@@ -107,17 +131,18 @@
             <pose relative_to="gimbal_yaw_joint">0 0 0 0 0 0</pose>
             <inertial>
                 <pose>0 0 0.06 0 0 0</pose>
-                <xmacro_block name="inertia_cylinder" m="1.0" r="0.05" l="0.17"/>
+                <xmacro_block name="inertia_cylinder" m="1.0" r="0.05" l="0.17" />
             </inertial>
             <visual name="visual">
-                <xmacro_block name="geometry_mesh" uri="model://rmua19_standard_robot/meshes/gimbal_yaw.dae"/>
+                <xmacro_block name="geometry_mesh"
+                    uri="model://rmua19_standard_robot/meshes/gimbal_yaw.dae" />
             </visual>
             <collision name="collision">
                 <pose>0 0 0.0885 0 0 0</pose>
-                <xmacro_block name="geometry_box" x="0.065" y="0.117" z="0.177"/>
+                <xmacro_block name="geometry_box" x="0.065" y="0.117" z="0.177" />
             </collision>
         </link>
-        <!--gimbal pitch module-->
+        <!-- gimbal pitch module -->
         <joint name="gimbal_pitch_joint" type="revolute">
             <pose relative_to='gimbal_yaw'>0 0 ${gimbal_pitch_height} 0 0 0</pose>
             <parent>gimbal_yaw</parent>
@@ -126,6 +151,7 @@
                 <xyz>0 1 0</xyz>
                 <limit>
                     <effort>100</effort>
+                    <!-- 角度范围 -->
                     <lower>${-3.14*0.25}</lower>
                     <upper>${3.14*0.18}</upper>
                     <velocity>50</velocity>
@@ -139,33 +165,39 @@
                 <xmacro_block name="inertia_box" m="0.5" x="0.25" y="0.09" z="0.10" />
             </inertial>
             <visual name="visual">
-                <xmacro_block name="geometry_mesh" uri="model://rmua19_standard_robot/meshes/gimbal_pitch.dae"/>
+                <xmacro_block name="geometry_mesh"
+                    uri="model://rmua19_standard_robot/meshes/gimbal_pitch.dae" />
             </visual>
             <collision name="collision_main">
                 <pose>0.015 0 0 0 0 0</pose>
-                <xmacro_block name="geometry_box" x="0.1" y="0.0915" z="0.08"/>
+                <xmacro_block name="geometry_box" x="0.1" y="0.0915" z="0.08" />
             </collision>
             <collision name="collision_box">
                 <pose>-0.011 0 0.043 0 0 0</pose>
-                <xmacro_block name="geometry_box" x="0.14801" y="0.07" z="0.065"/>
+                <xmacro_block name="geometry_box" x="0.14801" y="0.07" z="0.065" />
             </collision>
             <sensor name="gimbal_imu" type="imu">
                 <always_on>1</always_on>
                 <update_rate>200</update_rate>
             </sensor>
         </link>
-        <!--for referee system -->
-        <!--front armors -->
-        <xmacro_block name="small_armor_with_support" suffix="_0" parent="chassis" sticker_type="${sticker_type}" pose="0.197 0 0.061 0 0 0"/>
-        <!--left armors -->
-        <xmacro_block name="small_armor_with_support" suffix="_1" parent="chassis" sticker_type="${sticker_type}" pose="0 0.116 0.061 0 0 1.5708"/>
-        <!--rear armors -->
-        <xmacro_block name="small_armor_with_support" suffix="_2" parent="chassis" sticker_type="${sticker_type}" pose="-0.197 0 0.061 0 0 3.14"/>
-        <!--right armors -->
-        <xmacro_block name="small_armor_with_support" suffix="_3" parent="chassis" sticker_type="${sticker_type}" pose="0 -0.116 0.061 0 0 -1.5708"/>
-        <!--light_indicator-->
-        <xmacro_block name="light_indicator" suffix="" parent="chassis" pose="-0.207 0 0.1 0 0 0"/>
-        <!--speed_monitor_17mm-->
-        <xmacro_block name="speed_monitor_17mm" suffix="" parent="gimbal_pitch" pose="0.07 0 0 0 0 0"/>
+        <!-- for referee system -->
+        <!-- front armors -->
+        <xmacro_block name="small_armor_with_support" suffix="_0" parent="chassis"
+            sticker_type="${sticker_type}" pose="0.197 0 0.061 0 0 0" />
+        <!-- left armors -->
+        <xmacro_block name="small_armor_with_support" suffix="_1" parent="chassis"
+            sticker_type="${sticker_type}" pose="0 0.116 0.061 0 0 1.5708" />
+        <!-- rear armors -->
+        <xmacro_block name="small_armor_with_support" suffix="_2" parent="chassis"
+            sticker_type="${sticker_type}" pose="-0.197 0 0.061 0 0 3.14" />
+        <!-- right armors -->
+        <xmacro_block name="small_armor_with_support" suffix="_3" parent="chassis"
+            sticker_type="${sticker_type}" pose="0 -0.116 0.061 0 0 -1.5708" />
+        <!-- light_indicator -->
+        <xmacro_block name="light_indicator" suffix="" parent="chassis" pose="-0.207 0 0.1 0 0 0" />
+        <!-- speed_monitor_17mm -->
+        <xmacro_block name="speed_monitor_17mm" suffix="" parent="gimbal_pitch"
+            pose="0.07 0 0 0 0 0" />
     </xmacro_define_block>
 </sdf>

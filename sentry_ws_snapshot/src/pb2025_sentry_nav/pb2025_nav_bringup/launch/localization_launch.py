@@ -38,6 +38,7 @@ def generate_launch_description():
     use_composition = LaunchConfiguration("use_composition")
     container_name = LaunchConfiguration("container_name")
     container_name_full = (namespace, "/", container_name)
+    tf_remappings = [("/tf", "tf"), ("/tf_static", "tf_static")]
     use_respawn = LaunchConfiguration("use_respawn")
     log_level = LaunchConfiguration("log_level")
 
@@ -177,12 +178,14 @@ def generate_launch_description():
                 plugin="nav2_map_server::MapServer",
                 name="map_server",
                 parameters=[configured_params],
+                remappings=tf_remappings,
             ),
             ComposableNode(
                 package="small_gicp_relocalization",
                 plugin="small_gicp_relocalization::SmallGicpRelocalizationNode",
                 name="small_gicp_relocalization",
                 parameters=[configured_params, {"prior_pcd_file": prior_pcd_file}],
+                remappings=tf_remappings,
             ),
             ComposableNode(
                 package="nav2_lifecycle_manager",
@@ -195,6 +198,7 @@ def generate_launch_description():
                         "node_names": lifecycle_nodes,
                     }
                 ],
+                remappings=tf_remappings,
             ),
         ],
     )

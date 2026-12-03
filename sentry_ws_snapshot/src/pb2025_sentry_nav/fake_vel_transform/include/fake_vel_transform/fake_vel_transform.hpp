@@ -15,10 +15,12 @@
 #ifndef FAKE_VEL_TRANSFORM__FAKE_VEL_TRANSFORM_HPP_
 #define FAKE_VEL_TRANSFORM__FAKE_VEL_TRANSFORM_HPP_
 
+// 引入c++标准库
 #include <memory>
 #include <mutex>
 #include <string>
 
+// ROS 2 消息与功能依赖
 #include "example_interfaces/msg/float32.hpp"
 #include "geometry_msgs/msg/twist.hpp"
 #include "message_filters/subscriber.h"
@@ -29,14 +31,24 @@
 #include "rclcpp/rclcpp.hpp"
 #include "tf2_ros/transform_broadcaster.h"
 
+// 创建命名空间 避免类名与其他代码冲突
 namespace fake_vel_transform
 {
+// 声明一个类 继承ros2的rclcpp::Node
+// FakeVelTransform 的职责
+// 1. 接收数据  
+//    速度指令、旋转指令、里程计、局部路径
+// 2. 处理数据   
+//    消息同步、速度回调、坐标角度处理
+// 3. 输出数据
+//    转换后的底盘速度，以及 TF 坐标变换
 class FakeVelTransform : public rclcpp::Node
 {
 public:
   explicit FakeVelTransform(const rclcpp::NodeOptions & options);
 
 private:
+  //成员函数声明
   void syncCallback(
     const nav_msgs::msg::Odometry::ConstSharedPtr & odom,
     const nav_msgs::msg::Path::ConstSharedPtr & local_plan);
