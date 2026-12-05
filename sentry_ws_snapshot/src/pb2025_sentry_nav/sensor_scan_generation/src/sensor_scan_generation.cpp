@@ -70,17 +70,25 @@ void SensorScanGenerationNode::laserCloudAndOdometryHandler(
   tf2::Transform tf_odom_to_lidar;
 
   tf2::fromMsg(odometry_msg->pose.pose, tf_odom_to_lidar);
+  // 雷达相对云台在什么位置
   tf_lidar_to_robot_base_ = getTransform(lidar_frame_, robot_base_frame_, pcd_msg->header.stamp);
+  // 雷达相对底盘在什么位置
   tf_lidar_to_chassis = getTransform(lidar_frame_, base_frame_, pcd_msg->header.stamp);
 
+  // 变换相乘
+  // 从雷达里程计（odom）到雷达 再到底盘
   tf_odom_to_chassis = tf_odom_to_lidar * tf_lidar_to_chassis;
+  // 从雷达里程计（odom）到雷达 再到云台
   tf_odom_to_robot_base = tf_odom_to_lidar * tf_lidar_to_robot_base_;
 
+  // 发布tf：odom → base_footprint
   publishTransform(
     tf_odom_to_chassis, odometry_msg->header.frame_id, base_frame_, pcd_msg->header.stamp);
+  // 发布话题odometry：odom → gimbal_yaw
   publishOdometry(
     tf_odom_to_robot_base, odometry_msg->header.frame_id, robot_base_frame_, pcd_msg->header.stamp);
 
+  //把点云再转换回雷达坐标系
   sensor_msgs::msg::PointCloud2 out;
   pcl_ros::transformPointCloud(lidar_frame_, tf_odom_to_lidar.inverse(), *pcd_msg, out);
   pub_laser_cloud_->publish(out);

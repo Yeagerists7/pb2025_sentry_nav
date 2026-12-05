@@ -93,6 +93,7 @@ void FakeVelTransform::cmdSpinCallback(const example_interfaces::msg::Float32::S
   spin_speed_ = msg->data;
 }
 
+// 获取角度
 void FakeVelTransform::odometryCallback(const nav_msgs::msg::Odometry::ConstSharedPtr & msg)
 {
   // NOTE: Haven't synced with local_plan
@@ -143,13 +144,16 @@ void FakeVelTransform::syncCallback(
   cmd_vel_chassis_pub_->publish(aft_tf_vel);
 }
 
+// 发布tf
 void FakeVelTransform::publishTransform()
 {
   geometry_msgs::msg::TransformStamped t;
   t.header.stamp = this->get_clock()->now();
+  // 发布：gimbal_yaw → gimbal_yaw_fake
   t.header.frame_id = robot_base_frame_;
   t.child_frame_id = fake_robot_base_frame_;
   tf2::Quaternion q;
+  // 旋转 -current_robot_base_angle_ 保持fake帧相对odom
   q.setRPY(0, 0, -current_robot_base_angle_);
   t.transform.rotation = tf2::toMsg(q);
   tf_broadcaster_->sendTransform(t);

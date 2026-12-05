@@ -23,13 +23,16 @@ namespace loam_interface
 LoamInterfaceNode::LoamInterfaceNode(const rclcpp::NodeOptions & options)
 : Node("loam_interface", options)
 {
+  // 读取参数的值
   this->declare_parameter<std::string>("state_estimation_topic", "");
   this->declare_parameter<std::string>("registered_scan_topic", "");
   this->declare_parameter<std::string>("odom_frame", "odom");
   this->declare_parameter<std::string>("base_frame", "");
   this->declare_parameter<std::string>("lidar_frame", "");
 
+  // Point-LIO输出的里程计
   this->get_parameter("state_estimation_topic", state_estimation_topic_);
+  // Point-LIO输出的注册点云
   this->get_parameter("registered_scan_topic", registered_scan_topic_);
   this->get_parameter("odom_frame", odom_frame_);
   this->get_parameter("base_frame", base_frame_);
@@ -37,20 +40,28 @@ LoamInterfaceNode::LoamInterfaceNode(const rclcpp::NodeOptions & options)
 
   base_frame_to_lidar_initialized_ = false;
 
+  // 保存和查询收到的tf数据
   tf_buffer_ = std::make_unique<tf2_ros::Buffer>(this->get_clock());
+  // 监听 /tf 和 /tf_static，把 TF 数据送进 Buffer
   tf_listener_ = std::make_unique<tf2_ros::TransformListener>(*tf_buffer_);
 
+  // 发布转换到odom坐标系的点云的话题
   pcd_pub_ = this->create_publisher<sensor_msgs::msg::PointCloud2>("registered_scan", 5);
+  // 发布转换到odom坐标系的雷达里程计
   odom_pub_ = this->create_publisher<nav_msgs::msg::Odometry>("lidar_odometry", 5);
 
   pcd_sub_ = this->create_subscription<sensor_msgs::msg::PointCloud2>(
+    // 若受到的第一条消息参数是点云
     registered_scan_topic_, 5,
+    // 执行该成员函数
     std::bind(&LoamInterfaceNode::pointCloudCallback, this, std::placeholders::_1));
+
   odom_sub_ = this->create_subscription<nav_msgs::msg::Odometry>(
+    // 同理 这部分是收到里程计
     state_estimation_topic_, 5,
     std::bind(&LoamInterfaceNode::odometryCallback, this, std::placeholders::_1));
 }
-
+// 转换点云 到odom坐标系(发布的是点云话题 不是坐标系)
 void LoamInterfaceNode::pointCloudCallback(const sensor_msgs::msg::PointCloud2::ConstSharedPtr msg)
 {
   // NOTE: Input point cloud message is based on the `lidar_odom`

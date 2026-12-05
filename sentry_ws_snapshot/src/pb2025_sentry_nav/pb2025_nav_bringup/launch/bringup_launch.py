@@ -87,15 +87,20 @@ def generate_launch_description():
     colorized_output_envvar = SetEnvironmentVariable("RCUTILS_COLORIZED_OUTPUT", "1")
 
     declare_namespace_cmd = DeclareLaunchArgument(
-        "namespace", default_value="", description="Top-level namespace"
+        "namespace",
+        default_value="", 
+        description="Top-level namespace"
     )
 
     declare_slam_cmd = DeclareLaunchArgument(
-        "slam", default_value="False", description="Whether run a SLAM"
+        "slam", 
+        default_value="False",
+        description="Whether run a SLAM"
     )
 
     declare_map_yaml_cmd = DeclareLaunchArgument(
-        "map", description="Full path to map yaml file to load"
+        "map",
+        description="Full path to map yaml file to load"
     )
 
     declare_prior_pcd_file_cmd = DeclareLaunchArgument(
@@ -133,7 +138,9 @@ def generate_launch_description():
     )
 
     declare_log_level_cmd = DeclareLaunchArgument(
-        "log_level", default_value="info", description="log level"
+        "log_level", 
+        default_value="info",
+        description="log level"
     )
 
     # Specify the actions
