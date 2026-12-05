@@ -84,7 +84,7 @@ void SensorScanGenerationNode::laserCloudAndOdometryHandler(
   // 发布tf：odom → base_footprint
   publishTransform(
     tf_odom_to_chassis, odometry_msg->header.frame_id, base_frame_, pcd_msg->header.stamp);
-  // 发布话题odometry：odom → gimbal_yaw
+  // 发布话题odometry：odom → gimbal_yaw（有什么用？）
   publishOdometry(
     tf_odom_to_robot_base, odometry_msg->header.frame_id, robot_base_frame_, pcd_msg->header.stamp);
 
@@ -136,6 +136,7 @@ void SensorScanGenerationNode::publishOdometry(
   out.pose.pose.position.z = origin.z();
   out.pose.pose.orientation = tf2::toMsg(transform.getRotation());
 
+  // 计算线速度和角速度
   static tf2::Transform previous_transform;
   static auto previous_time = std::chrono::steady_clock::now();
   const auto current_time = std::chrono::steady_clock::now();

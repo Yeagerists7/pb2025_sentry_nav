@@ -75,6 +75,7 @@ SmallGicpRelocalizationNode::SmallGicpRelocalizationNode(const rclcpp::NodeOptio
   tf_listener_ = std::make_unique<tf2_ros::TransformListener>(*tf_buffer_);
   tf_broadcaster_ = std::make_unique<tf2_ros::TransformBroadcaster>(this);
 
+  // 先验点云地图pcd
   loadGlobalMap(prior_pcd_file_);
 
   // Downsample points and convert them into pcl::PointCloud<pcl::PointCovariance>
@@ -89,10 +90,12 @@ SmallGicpRelocalizationNode::SmallGicpRelocalizationNode(const rclcpp::NodeOptio
   target_tree_ = std::make_shared<small_gicp::KdTree<pcl::PointCloud<pcl::PointCovariance>>>(
     target_, small_gicp::KdTreeBuilderOMP(num_threads_));
 
+  //订阅点云话题
   pcd_sub_ = this->create_subscription<sensor_msgs::msg::PointCloud2>(
     input_cloud_topic_, 10,
     std::bind(&SmallGicpRelocalizationNode::registeredPcdCallback, this, std::placeholders::_1));
 
+  //初始位姿话题
   initial_pose_sub_ = this->create_subscription<geometry_msgs::msg::PoseWithCovarianceStamped>(
     "initialpose", 10,
     std::bind(&SmallGicpRelocalizationNode::initialPoseCallback, this, std::placeholders::_1));
@@ -115,6 +118,7 @@ void SmallGicpRelocalizationNode::loadGlobalMap(const std::string & file_name)
   RCLCPP_INFO(this->get_logger(), "Loaded global map with %zu points", global_map_->points.size());
 
   // NOTE: Transform global pcd_map (based on `lidar_odom` frame) to the `odom` frame
+  // 查询tf
   Eigen::Affine3d odom_to_lidar_odom;
   while (true) {
     try {
@@ -186,9 +190,11 @@ void SmallGicpRelocalizationNode::publishTransform()
     return;
   }
 
+  // 发布map → odom
   geometry_msgs::msg::TransformStamped transform_stamped;
   // `+ 0.1` means transform into future. according to https://robotics.stackexchange.com/a/96615
   transform_stamped.header.stamp = last_scan_time_ + rclcpp::Duration::from_seconds(0.1);
+  // 设置帧名
   transform_stamped.header.frame_id = map_frame_;
   transform_stamped.child_frame_id = odom_frame_;
 
